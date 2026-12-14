@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Changelog ECMO Bleeding</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.lang{font-family:var(--font-mono);font-size:13px;align-self:flex-start}
+/* Layout: one reading column (~70ch) with wide tables in their own scroll boxes; a status band for open issues */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --fg: #1b2228;
+  --muted: #56626c;
+  --line: #dde2e6;
+  --accent: #0f5f74;
+  --accent-soft: #e3eff2;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --bad: #9b2c2c;
+  --good: #2f6b3a;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171b; --surface: #192026; --fg: #e4e9ec; --muted: #9aa7b0; --line: #2b353d;
+    --accent: #6cc0d4; --accent-soft: #17323a; --warn: #e2b45c; --warn-soft: #33290f;
+    --bad: #f08a8a; --good: #8fd19c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171b; --surface: #192026; --fg: #e4e9ec; --muted: #9aa7b0; --line: #2b353d;
+  --accent: #6cc0d4; --accent-soft: #17323a; --warn: #e2b45c; --warn-soft: #33290f;
+  --bad: #f08a8a; --good: #8fd19c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+}
+.wrap {
+  max-width: 880px; margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent);
+}
+h1 {
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.12; margin: 0; text-wrap: balance;
+}
+h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.2;
+  margin: 0; text-wrap: balance;
+}
+h3 { font-size: 16px; font-weight: 600; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 18px; color: var(--muted); }
+.meta { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 16px; }
+.notice {
+  background: var(--warn-soft); border-left: 3px solid var(--warn);
+  padding: 14px 18px; border-radius: 4px; display: flex; flex-direction: column; gap: 6px;
+}
+.notice strong { color: var(--warn); }
+ul.points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 70ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th {
+  font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); background: var(--bg); white-space: nowrap;
+}
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n { font-family: var(--font-mono); color: var(--muted); width: 2.5em; }
+.results td:first-child { min-width: 13em; }
+.bugs td:nth-child(2), .bugs td:nth-child(3) { min-width: 16em; }
+code {
+  font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft);
+  padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere;
+}
+.strong { font-weight: 600; }
+.down { color: var(--bad); }
+.up { color: var(--good); }
+.chip {
+  display: inline-block; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap;
+}
+.chip.open { color: var(--warn); }
+.chip.waiting { color: var(--accent); }
+.claims { display: flex; flex-direction: column; gap: 12px; }
+.claim {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 24px;
+  padding: 14px 0; border-top: 1px solid var(--line);
+}
+.claim:first-child { border-top: 0; padding-top: 0; }
+.claim .label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.claim .old { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--muted); }
+.issues { display: flex; flex-direction: column; gap: 14px; }
+.issue {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+}
+.issue-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.questions { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+footer { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+a { color: var(--accent); }
+@media (max-width: 600px) {
+  .claim { grid-template-columns: 1fr; }
+  body { font-size: 15.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="lang" href="en.html" hreflang="en">English version</a>
+    <span class="eyebrow">Revisão para periódico · ECMO bleeding</span>
+    <h1>O que mudou desde a submissão ao NeurIPS</h1>
+    <p class="lede">Predição de sangramento grave no dia seguinte (mais de 3 unidades de concentrado de hemácias em D+1) em pacientes em ECMO, MIMIC-IV v3.1. Esta página lista as correções, as mudanças de análise e o efeito de cada uma nos resultados.</p>
+    <p class="meta">Atualizado em 14/12/2026 · código: branch <code>figures-from-predictions</code></p>
+  </header>
+
+  <div class="notice" role="note">
+    <strong>Resultados ainda provisórios</strong>
+    <p>A variável VA/VV usada até agora não distingue VA de VV (detalhes em "Em aberto"). Ela entra no modelo como feature, na estratificação do CV e na análise de subgrupos. Os números abaixo vão mudar depois dessa correção, que estamos investigando agora.</p>
+  </div>
+
+  <section>
+    <h2>Resumo</h2>
+    <ul class="points">
+      <li>Encontramos e corrigimos 12 problemas no pipeline. Os mais importantes deixavam o modelo usar informação do futuro: valores calculados sobre a ECMO inteira, o último dia de cada internação rotulado como negativo e features escolhidas olhando o conjunto de teste.</li>
+      <li>Sem esses vazamentos, o modelo tabular continua bom: AUROC médio de <span class="strong">0,775</span> em 20 divisões treino/teste diferentes.</li>
+      <li>O texto clínico ajuda de forma mais consistente do que antes: <span class="strong">+0,030</span> em média, com ganho em 85% das divisões. O conteúdo do texto supera o simples fato de o dia ter texto (p = 0,034).</li>
+      <li>Duas conclusões do paper original caem: o efeito diferencial do balanço hídrico e a recomendação de uso no subgrupo respiratório.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Resultados: NeurIPS × agora</h2>
+    <p>Desfecho principal, salvo indicação. "Split único" é a divisão fixa treino/teste usada no paper. "20 splits" é a média sobre 20 divisões aleatórias por paciente, a estimativa mais estável.</p>
+    <div class="table-box">
+      <table class="results">
+        <thead><tr><th>Medida</th><th>NeurIPS</th><th>Agora</th></tr></thead>
+        <tbody>
+          <tr><td>Coorte</td><td>193 pacientes, 1.603 pacientes-dia</td><td>183 pacientes, 185 internações, 1.406 pacientes-dia, 200 dias positivos</td></tr>
+          <tr><td>Features tabulares</td><td class="num">194</td><td class="num">142</td></tr>
+          <tr><td>Dias com texto</td><td class="num">50,3%</td><td class="num">48,2%</td></tr>
+          <tr><td>Tabular, split único</td><td class="num">0,786 [0,723–0,841]</td><td class="num">0,801 [0,743–0,855]</td></tr>
+          <tr><td>Tabular, 20 splits</td><td class="num">—</td><td class="num strong">0,775 ± 0,051</td></tr>
+          <tr><td>Late fusion TF-IDF, split único</td><td class="num">0,802; Δ +0,016, "significativo"</td><td class="num">0,823; Δ +0,021, p = 0,17</td></tr>
+          <tr><td>Late fusion TF-IDF, 20 splits</td><td class="num">—</td><td class="num strong">0,805; Δ +0,030 [−0,024; +0,062]; ganho em 85%</td></tr>
+          <tr><td>Conteúdo do texto × só "tem texto"</td><td class="num">—</td><td class="num up">+0,032, p = 0,034</td></tr>
+          <tr><td>Desfecho não cirúrgico, 20 splits (tabular → late fusion)</td><td class="num">0,750 (split único, só tabular)</td><td class="num">0,747 → 0,770; ganho em 85%</td></tr>
+          <tr><td>Early fusion (concatenar texto)</td><td class="num">piora: −0,002 TF-IDF, −0,024 BERT</td><td class="num">melhora no principal: +0,024 / +0,028; TF-IDF piora no não cirúrgico (−0,060)</td></tr>
+          <tr><td>Balanço hídrico</td><td>efeito oposto entre desfechos (cum7d −0,044 / +0,020)</td><td class="down">nenhum efeito significativo</td></tr>
+          <tr><td>Subgrupo insuficiência respiratória</td><td class="num">0,794, interação p = 0,017</td><td class="num down">0,751, p = 0,83</td></tr>
+          <tr><td>Validação externa K-MIMIC</td><td class="num">0,687</td><td>inalterada: usa o rótulo e o modelo antigos; refazer depende de acesso aos dados</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Correções de erros</h2>
+    <div class="table-box">
+      <table class="bugs">
+        <thead><tr><th>#</th><th>Problema na versão do NeurIPS</th><th>Correção</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>O último dia de cada internação era rotulado como "sem sangramento amanhã", embora não exista dia seguinte em ECMO (alta ou óbito). Eram negativos garantidos que facilitavam a tarefa.</td><td>Esses dias saem. Internações com um único dia somem da coorte (193 → 183 pacientes).</td></tr>
+          <tr><td class="n">2</td><td>Sete features de circuito e coagulação (pior D-dímero, menor fibrinogênio, quedas de fluxo etc.) eram calculadas sobre a ECMO inteira. Cada dia "via" valores de dias futuros.</td><td>Recalculadas por dia, só com o que foi registrado até o fim do dia D.</td></tr>
+          <tr><td class="n">3</td><td>"Dias com troca de circuito" contava os dias com fluxo de ECMO registrado, ou seja, a duração da ECMO.</td><td>Removida, junto com o indicador de "suspeita de coagulação do circuito", que dependia dela.</td></tr>
+          <tr><td class="n">4</td><td>Exames de D-dímero e fibrinogênio eram ligados ao paciente, não à internação.</td><td>Ligados à internação, pela janela de tempo da ECMO.</td></tr>
+          <tr><td class="n">5</td><td>48 features foram escolhidas por importância (SHAP) num modelo anterior cujo treino incluía pacientes do teste atual.</td><td>Removidas. Nenhuma feature é escolhida olhando resultados.</td></tr>
+          <tr><td class="n">6</td><td>O vocabulário do TF-IDF e a redução de dimensão do texto eram ajustados em todos os dias, inclusive os de teste. O paper dizia o contrário.</td><td>Ajustados só nos dias de treino de cada divisão.</td></tr>
+          <tr><td class="n">7</td><td>Resumos de alta entravam como texto. Caem no último dia e são escritos depois dos fatos.</td><td>Removidos. O texto vem de laudos de radiografia, ecocardiograma e ECG.</td></tr>
+          <tr><td class="n">8</td><td>Idade, IMC, VA/VV e indicação ficavam vazios em alguns dias, e em 12 internações em todos.</td><td>Associados à internação, não ao dia.</td></tr>
+          <tr><td class="n">9</td><td>O SOFA era tratado como diário, mas é o do primeiro dia de UTI, então "variação do SOFA" era sempre zero.</td><td>Renomeado como SOFA do 1º dia; lag e variação removidos.</td></tr>
+          <tr><td class="n">10</td><td>17 dias com texto apareciam duas vezes (notas de duas admissões).</td><td>Uma linha por dia.</td></tr>
+          <tr><td class="n">11</td><td>Ao corrigir o item 1, alguns scripts passaram a remover o último dia duas vezes.</td><td>O último dia é removido num único lugar.</td></tr>
+          <tr><td class="n">12</td><td>O texto do paper falava em "333 ECMO runs", número que não corresponde aos dados.</td><td>Corrigido para 185 internações.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mudanças na análise</h2>
+    <ul class="points">
+      <li>A estimativa principal de desempenho passa a ser a média de 20 divisões treino/teste por paciente, em vez de uma divisão única.</li>
+      <li>Comparações com o modelo tabular usam teste de permutação bilateral, com correção de Bonferroni na ablação do balanço hídrico.</li>
+      <li>Todas as figuras e tabelas são geradas por código a partir das saídas do treino, e as tabelas saem em LaTeX em vez de imagens (crítica de um dos revisores).</li>
+      <li>O pipeline foi rodado do zero, dos dados brutos ao resultado, com os comandos documentados no repositório.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Análises novas</h2>
+    <ul class="points">
+      <li><span class="strong">20 divisões repetidas</span> para os dois desfechos, com a distribuição do AUROC e do ganho do texto.</li>
+      <li><span class="strong">Conteúdo × presença do texto:</span> o modelo com texto é comparado com outro que só sabe se o dia tem texto. Ter laudo já indica um paciente mais grave, e esta análise separa os dois efeitos.</li>
+      <li><span class="strong">Sensibilidade ao vazamento:</span> o mesmo modelo com e sem as features corrigidas (sem elas: −0,018 a −0,025 de AUROC no split único).</li>
+      <li><span class="strong">Tabela de fontes de texto:</span> radiografia em 39,4% dos dias, ecocardiograma em 19,3%, ECG em 11,1%.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Afirmações do paper que mudam</h2>
+    <div class="claims">
+      <div class="claim">
+        <span class="label">Antes</span><span class="label">Agora</span>
+        <p class="old">O late fusion melhora o desempenho de forma estatisticamente significativa.</p>
+        <p>O ganho aparece em 85% das divisões, mas o intervalo inclui zero. O argumento mais forte é que o conteúdo do texto supera a simples presença de texto.</p>
+      </div>
+      <div class="claim">
+        <p class="old">Concatenar texto às features tabulares piora o modelo.</p>
+        <p>No desfecho principal, melhora. Antes de afirmar algo, é preciso rodar o early fusion nas 20 divisões.</p>
+      </div>
+      <div class="claim">
+        <p class="old">O balanço hídrico tem efeito oposto em pacientes cirúrgicos e não cirúrgicos.</p>
+        <p>Nenhum efeito significativo em nenhum dos desfechos.</p>
+      </div>
+      <div class="claim">
+        <p class="old">Indicação de uso em pacientes respiratórios não cirúrgicos após o dia 3.</p>
+        <p>O subgrupo respiratório deixou de ser diferente. O desempenho é melhor a partir do dia 4 e em quem não tem lesão renal aguda, mas esses subgrupos dependem da correção de VA/VV.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Em aberto</h2>
+    <div class="issues">
+      <div class="issue">
+        <div class="issue-head"><h3>Definição de VA/VV</h3><span class="chip waiting">consulta enviada</span></div>
+        <p>Hoje uma internação é marcada como VA quando tem registro das pressões P1/P2 do circuito. Essas pressões aparecem junto com o fluxo em praticamente toda internação com o circuito documentado, então o indicador mede "tem documentação do circuito", não a modalidade. Na maioria das internações marcadas como VV, não há fluxo de ECMO registrado em nenhum dia. Isso explica a insuficiência respiratória em 87% dos "VA" e a taxa de dias positivos de 28% nos "VV" (10% nos "VA").</p>
+        <p>Proposta: usar os códigos de procedimento ICD-10-PCS (<code>5A1522G</code> VA periférica, <code>5A1522H</code> VV periférica, <code>5A1522F</code> central) e, se existir, a configuração registrada no prontuário. Internações sem nenhuma das duas fontes ficariam como "desconhecida".</p>
+      </div>
+      <div class="issue">
+        <div class="issue-head"><h3>Quem entra na coorte</h3><span class="chip waiting">consulta enviada</span></div>
+        <p>Cerca de 50 internações entram por itens de prontuário que ainda não identificamos e não têm fluxo nem sweep registrados. Precisamos confirmar se são de fato pacientes em ECMO.</p>
+      </div>
+      <div class="issue">
+        <div class="issue-head"><h3>Indicação da ECMO</h3><span class="chip open">precisa de decisão clínica</span></div>
+        <p>Cada indicação (choque cardiogênico, parada cardíaca, pós-cardiotomia, insuficiência respiratória) é marcada quando qualquer CID correspondente aparece na internação, em qualquer posição. Por isso 85 internações têm duas ou três indicações e 59 não têm nenhuma.</p>
+      </div>
+      <div class="issue">
+        <div class="issue-head"><h3>Validação externa (K-MIMIC)</h3><span class="chip open">sem acesso aos dados</span></div>
+        <p>O 0,687 usa o rótulo antigo e o modelo antigo. As instruções para refazer estão prontas, mas dependem do colaborador com acesso. Por enquanto entra como limitação.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Onde sua opinião ajuda</h2>
+    <ol class="questions">
+      <li>Como definir a indicação principal da ECMO a partir dos CIDs? Uma opção é uma hierarquia: pós-cardiotomia se houve cirurgia cardíaca antes da canulação, depois parada cardíaca, depois choque cardiogênico, e respiratória só em VV. Faz sentido clinicamente?</li>
+      <li>Na falta de código de procedimento, que sinais do prontuário diferenciam VA de VV com segurança no MIMIC (local da cânula, saturação pré e pós-oxigenador, pressão de pulso)?</li>
+      <li>O desfecho continua sendo mais de 3 unidades de hemácias em D+1. Você tinha sugerido incluir sangramento intracraniano e eventos de procedimento: vale um desfecho secundário baseado em CID ou em procedimentos?</li>
+      <li>Hoje cada dia é um exemplo, e um paciente pode ter vários dias positivos seguidos. Prefere ver também uma análise só com o primeiro evento de cada internação?</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>Todos os números vêm do código no repositório (branch <code>figures-from-predictions</code>), rodado do zero em 13/12/2026. Os intervalos de "20 splits" são os percentis 2,5 e 97,5 entre as divisões; os do split único são bootstrap de 1.000 amostras.</p>
+  </footer>
+</div>
+</body>
+</html>
