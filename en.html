@@ -133,16 +133,16 @@ a { color: var(--accent); }
   </header>
 
   <div class="notice" role="note">
-    <strong>Results are still provisional</strong>
-    <p>The VA/VV variable used so far does not separate VA from VV (see "Open issues"). It enters the model as a feature, in the CV stratification and in the subgroup analysis. The numbers below will change once it is fixed, which we are investigating now.</p>
+    <strong>Update of 14 Dec: two results are no longer significant</strong>
+    <p>The numbers in the previous version of this page were produced before fix 8 (age, BMI, VA/VV and indication empty for 12 stays). We reran everything with the fix. Performance moved little, but the two results with p &lt; 0.05 (text content vs text presence, and has_text as a feature) are no longer significant. A revised cohort, with the new ECMO and VA/VV definitions, is running in parallel (see "Open issues"), and the numbers may still change with it.</p>
   </div>
 
   <section>
     <h2>Summary</h2>
     <ul class="points">
-      <li>We found and fixed 12 problems in the pipeline. The most important ones let the model use information from the future: values computed over the whole ECMO run, the last day of each stay labelled as negative, and features chosen by looking at the test set.</li>
-      <li>Without these leaks the tabular model still performs well: mean AUROC <span class="strong">0.775</span> over 20 different train/test splits.</li>
-      <li>Clinical text helps more consistently than before: <span class="strong">+0.030</span> on average, with a gain in 85% of the splits. The content of the text beats the mere fact that a day has text (p = 0.034).</li>
+      <li>We found and fixed 13 problems in the pipeline. The most important ones let the model use information from the future: values computed over the whole ECMO run, the last day of each stay labelled as negative, and features chosen by looking at the test set.</li>
+      <li>Without these leaks the tabular model still performs well: mean AUROC <span class="strong">0.776</span> over 20 different train/test splits.</li>
+      <li>Clinical text brings a small gain: <span class="strong">+0.026</span> on average, positive in 16 of 20 splits. About half of it comes from knowing whether the day has text, and the gain from the text content is not significant (p = 0.11).</li>
       <li>Two conclusions of the original paper no longer hold: the differential effect of fluid balance and the recommendation for the respiratory subgroup.</li>
     </ul>
   </section>
@@ -157,15 +157,16 @@ a { color: var(--accent); }
           <tr><td>Cohort</td><td>193 patients, 1,603 patient-days</td><td>183 patients, 185 stays, 1,406 patient-days, 200 positive days</td></tr>
           <tr><td>Tabular features</td><td class="num">194</td><td class="num">142</td></tr>
           <tr><td>Days with text</td><td class="num">50.3%</td><td class="num">48.2%</td></tr>
-          <tr><td>Tabular, single split</td><td class="num">0.786 [0.723–0.841]</td><td class="num">0.801 [0.743–0.855]</td></tr>
-          <tr><td>Tabular, 20 splits</td><td class="num">—</td><td class="num strong">0.775 ± 0.051</td></tr>
-          <tr><td>Late fusion TF-IDF, single split</td><td class="num">0.802; Δ +0.016, "significant"</td><td class="num">0.823; Δ +0.021, p = 0.17</td></tr>
-          <tr><td>Late fusion TF-IDF, 20 splits</td><td class="num">—</td><td class="num strong">0.805; Δ +0.030 [−0.024; +0.062]; gain in 85%</td></tr>
-          <tr><td>Text content vs "has text" only</td><td class="num">—</td><td class="num up">+0.032, p = 0.034</td></tr>
-          <tr><td>Non-surgical outcome, 20 splits (tabular → late fusion)</td><td class="num">0.750 (single split, tabular only)</td><td class="num">0.747 → 0.770; gain in 85%</td></tr>
-          <tr><td>Early fusion (concatenating text)</td><td class="num">worse: −0.002 TF-IDF, −0.024 BERT</td><td class="num">better on the primary outcome: +0.024 / +0.028; TF-IDF worse on non-surgical (−0.060)</td></tr>
+          <tr><td>Tabular, single split</td><td class="num">0.786 [0.723–0.841]</td><td class="num">0.805 [0.745–0.857]</td></tr>
+          <tr><td>Tabular, 20 splits</td><td class="num">—</td><td class="num strong">0.776 ± 0.051</td></tr>
+          <tr><td>Late fusion TF-IDF, single split</td><td class="num">0.802; Δ +0.016, "significant"</td><td class="num">0.818; Δ +0.013, p = 0.25</td></tr>
+          <tr><td>Late fusion TF-IDF, 20 splits</td><td class="num">—</td><td class="num strong">0.803; Δ +0.026 [−0.025; +0.065]; gain in 16/20</td></tr>
+          <tr><td>"Has text" only (has_text), 20 splits</td><td class="num">—</td><td class="num">Δ +0.012; gain in 14/20</td></tr>
+          <tr><td>Text content vs "has text" only, single split</td><td class="num">—</td><td class="num down">+0.017, p = 0.11 (before fix 13: +0.032, p = 0.034)</td></tr>
+          <tr><td>Non-surgical outcome, 20 splits (tabular → late fusion)</td><td class="num">0.750 (single split, tabular only)</td><td class="num">0.736 → 0.766; gain in 17/20</td></tr>
+          <tr><td>Early fusion (concatenating text)</td><td class="num">worse: −0.002 TF-IDF, −0.024 BERT</td><td class="num">slightly better on both outcomes, not significant (+0.014 / +0.010 on the primary)</td></tr>
           <tr><td>Fluid balance</td><td>opposite effect between outcomes (cum7d −0.044 / +0.020)</td><td class="down">no significant effect</td></tr>
-          <tr><td>Respiratory failure subgroup</td><td class="num">0.794, interaction p = 0.017</td><td class="num down">0.751, p = 0.83</td></tr>
+          <tr><td>Respiratory failure subgroup</td><td class="num">0.794, interaction p = 0.017</td><td class="num down">0.768, p = 0.60</td></tr>
           <tr><td>External validation, K-MIMIC</td><td class="num">0.687</td><td>unchanged: uses the old label and model; rerunning depends on data access</td></tr>
         </tbody>
       </table>
@@ -190,6 +191,7 @@ a { color: var(--accent); }
           <tr><td class="n">10</td><td>17 days with text appeared twice (notes from two admissions).</td><td>One row per day.</td></tr>
           <tr><td class="n">11</td><td>After fix 1, some scripts dropped the last day a second time.</td><td>The last day is dropped in a single place.</td></tr>
           <tr><td class="n">12</td><td>The paper mentioned "333 ECMO runs", a number that does not match the data.</td><td>Corrected to 185 stays.</td></tr>
+          <tr><td class="n">13</td><td>The results in the previous version of this page came from data built before fix 8. In addition, the 20 splits reused results saved from an earlier run.</td><td>Data rebuilt and every model retrained, including the 20 splits.</td></tr>
         </tbody>
       </table>
     </div>
@@ -212,6 +214,7 @@ a { color: var(--accent); }
       <li><span class="strong">Text content vs text presence:</span> the text model is compared with one that only knows whether the day has text. Having a report already signals a sicker patient, and this analysis separates the two effects.</li>
       <li><span class="strong">Leakage sensitivity:</span> the same model with and without the corrected features (without them: −0.018 to −0.025 AUROC on the single split).</li>
       <li><span class="strong">Text source table:</span> chest X-ray on 39.4% of days, echocardiogram on 19.3%, ECG on 11.1%.</li>
+      <li><span class="strong">Published baselines (running):</span> in response to the reviewer who asked for state-of-the-art fusion methods, three comparisons on the same 20 splits: HAIM (XGBoost on concatenated tabular and text features), an intermediate fusion network with a mask for days without text, and Clinical-Longformer, which reads notes of up to 4,096 tokens, in place of BERT.</li>
     </ul>
   </section>
 
@@ -221,11 +224,15 @@ a { color: var(--accent); }
       <div class="claim">
         <span class="label">Before</span><span class="label">Now</span>
         <p class="old">Late fusion improves performance with statistical significance.</p>
-        <p>The gain appears in 85% of the splits, but the interval includes zero. The stronger argument is that text content beats the mere presence of text.</p>
+        <p>The gain appears in 16 of 20 splits, but the interval includes zero, and half of it comes from knowing whether the day has text. Text brings a small gain; most of the signal is in the structured data.</p>
       </div>
       <div class="claim">
         <p class="old">Concatenating text to the tabular features makes the model worse.</p>
-        <p>On the primary outcome it improves it. Early fusion needs to run on the 20 splits before we claim anything.</p>
+        <p>It slightly improves both outcomes, without significance. The claim was removed from the paper.</p>
+      </div>
+      <div class="claim">
+        <p class="old">The composite stratification (label, VA/VV and indication) reduces the spread across CV folds by 25%.</p>
+        <p>It does not: SD 0.081 vs 0.080 when stratifying by the label only. The claim was removed from the paper.
       </div>
       <div class="claim">
         <p class="old">Fluid balance has opposite effects in surgical and non-surgical patients.</p>
@@ -242,13 +249,14 @@ a { color: var(--accent); }
     <h2>Open issues</h2>
     <div class="issues">
       <div class="issue">
-        <div class="issue-head"><h3>VA/VV definition</h3><span class="chip waiting">query sent</span></div>
+        <div class="issue-head"><h3>VA/VV definition</h3><span class="chip waiting">revised version running</span></div>
         <p>A stay is currently marked VA when it has the circuit pressures P1/P2 charted. These pressures appear together with flow in practically every stay with the circuit documented, so the flag measures "circuit documented", not the configuration. Most stays marked VV have no ECMO flow charted on any day. This explains respiratory failure in 87% of "VA" stays and a 28% positive-day rate in "VV" stays (10% in "VA").</p>
         <p>Proposal: use the ICD-10-PCS procedure codes (<code>5A1522G</code> peripheral VA, <code>5A1522H</code> peripheral VV, <code>5A1522F</code> central) and, if it exists, the configuration charted in the record. Stays with neither source would be "unknown".</p>
+        <p>Implemented in a parallel version that does not replace the current results. The configuration comes from the daily circuit charting (last value of the day), with the procedure code as fallback: 768 VV days, 434 VA and 30 unknown. The results go to the clinical decision before entering the paper.</p>
       </div>
       <div class="issue">
-        <div class="issue-head"><h3>Who enters the cohort</h3><span class="chip waiting">query sent</span></div>
-        <p>About 50 stays enter through chart items we have not identified yet and have no flow or sweep charted. We need to confirm they are really ECMO patients.</p>
+        <div class="issue-head"><h3>Who enters the cohort</h3><span class="chip open">needs a clinical decision</span></div>
+        <p>Of the 51 stays without charted flow, 10 have an ECMO procedure code and about 41 are TandemHeart, a ventricular assist device, entering through a checkbox and a shared item. Proposal: include only stays with ECMO flow charted or a 5A15 code, which reduces the cohort to about 142 patients. The revised version is running with this rule.</p>
       </div>
       <div class="issue">
         <div class="issue-head"><h3>ECMO indication</h3><span class="chip open">needs a clinical decision</span></div>
@@ -272,7 +280,7 @@ a { color: var(--accent); }
   </section>
 
   <footer>
-    <p>Every number comes from the code in the repository (branch <code>figures-from-predictions</code>), rerun from scratch on 13 Dec 2026. Intervals for "20 splits" are the 2.5th and 97.5th percentiles across splits; single-split intervals are bootstrap with 1,000 resamples.</p>
+    <p>Every number comes from the code in the repository (branch <code>figures-from-predictions</code>), rerun from scratch on 14 Dec 2026. Intervals for "20 splits" are the 2.5th and 97.5th percentiles across splits; single-split intervals are bootstrap with 1,000 resamples.</p>
   </footer>
 </div>
 </body>

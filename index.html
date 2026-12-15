@@ -133,16 +133,16 @@ a { color: var(--accent); }
   </header>
 
   <div class="notice" role="note">
-    <strong>Resultados ainda provisórios</strong>
-    <p>A variável VA/VV usada até agora não distingue VA de VV (detalhes em "Em aberto"). Ela entra no modelo como feature, na estratificação do CV e na análise de subgrupos. Os números abaixo vão mudar depois dessa correção, que estamos investigando agora.</p>
+    <strong>Atualização de 14/12: dois resultados deixaram de ser significativos</strong>
+    <p>Os números da versão anterior desta página tinham sido gerados antes da correção 8 (idade, IMC, VA/VV e indicação vazios em 12 internações). Rodamos tudo de novo com a correção. O desempenho mudou pouco, mas os dois resultados com p &lt; 0,05 (conteúdo do texto × presença de texto, e has_text como feature) deixaram de ser significativos. Uma coorte revisada, com a nova definição de ECMO e de VA/VV, está rodando em paralelo (detalhes em "Em aberto"), e os números ainda podem mudar com ela.</p>
   </div>
 
   <section>
     <h2>Resumo</h2>
     <ul class="points">
-      <li>Encontramos e corrigimos 12 problemas no pipeline. Os mais importantes deixavam o modelo usar informação do futuro: valores calculados sobre a ECMO inteira, o último dia de cada internação rotulado como negativo e features escolhidas olhando o conjunto de teste.</li>
-      <li>Sem esses vazamentos, o modelo tabular continua bom: AUROC médio de <span class="strong">0,775</span> em 20 divisões treino/teste diferentes.</li>
-      <li>O texto clínico ajuda de forma mais consistente do que antes: <span class="strong">+0,030</span> em média, com ganho em 85% das divisões. O conteúdo do texto supera o simples fato de o dia ter texto (p = 0,034).</li>
+      <li>Encontramos e corrigimos 13 problemas no pipeline. Os mais importantes deixavam o modelo usar informação do futuro: valores calculados sobre a ECMO inteira, o último dia de cada internação rotulado como negativo e features escolhidas olhando o conjunto de teste.</li>
+      <li>Sem esses vazamentos, o modelo tabular continua bom: AUROC médio de <span class="strong">0,776</span> em 20 divisões treino/teste diferentes.</li>
+      <li>O texto clínico traz um ganho pequeno: <span class="strong">+0,026</span> em média, com ganho em 16 de 20 divisões. Cerca de metade desse ganho vem só de saber se o dia tem texto, e o ganho do conteúdo do texto não é significativo (p = 0,11).</li>
       <li>Duas conclusões do paper original caem: o efeito diferencial do balanço hídrico e a recomendação de uso no subgrupo respiratório.</li>
     </ul>
   </section>
@@ -157,15 +157,16 @@ a { color: var(--accent); }
           <tr><td>Coorte</td><td>193 pacientes, 1.603 pacientes-dia</td><td>183 pacientes, 185 internações, 1.406 pacientes-dia, 200 dias positivos</td></tr>
           <tr><td>Features tabulares</td><td class="num">194</td><td class="num">142</td></tr>
           <tr><td>Dias com texto</td><td class="num">50,3%</td><td class="num">48,2%</td></tr>
-          <tr><td>Tabular, split único</td><td class="num">0,786 [0,723–0,841]</td><td class="num">0,801 [0,743–0,855]</td></tr>
-          <tr><td>Tabular, 20 splits</td><td class="num">—</td><td class="num strong">0,775 ± 0,051</td></tr>
-          <tr><td>Late fusion TF-IDF, split único</td><td class="num">0,802; Δ +0,016, "significativo"</td><td class="num">0,823; Δ +0,021, p = 0,17</td></tr>
-          <tr><td>Late fusion TF-IDF, 20 splits</td><td class="num">—</td><td class="num strong">0,805; Δ +0,030 [−0,024; +0,062]; ganho em 85%</td></tr>
-          <tr><td>Conteúdo do texto × só "tem texto"</td><td class="num">—</td><td class="num up">+0,032, p = 0,034</td></tr>
-          <tr><td>Desfecho não cirúrgico, 20 splits (tabular → late fusion)</td><td class="num">0,750 (split único, só tabular)</td><td class="num">0,747 → 0,770; ganho em 85%</td></tr>
-          <tr><td>Early fusion (concatenar texto)</td><td class="num">piora: −0,002 TF-IDF, −0,024 BERT</td><td class="num">melhora no principal: +0,024 / +0,028; TF-IDF piora no não cirúrgico (−0,060)</td></tr>
+          <tr><td>Tabular, split único</td><td class="num">0,786 [0,723–0,841]</td><td class="num">0,805 [0,745–0,857]</td></tr>
+          <tr><td>Tabular, 20 splits</td><td class="num">—</td><td class="num strong">0,776 ± 0,051</td></tr>
+          <tr><td>Late fusion TF-IDF, split único</td><td class="num">0,802; Δ +0,016, "significativo"</td><td class="num">0,818; Δ +0,013, p = 0,25</td></tr>
+          <tr><td>Late fusion TF-IDF, 20 splits</td><td class="num">—</td><td class="num strong">0,803; Δ +0,026 [−0,025; +0,065]; ganho em 16/20</td></tr>
+          <tr><td>Só "tem texto" (has_text), 20 splits</td><td class="num">—</td><td class="num">Δ +0,012; ganho em 14/20</td></tr>
+          <tr><td>Conteúdo do texto × só "tem texto", split único</td><td class="num">—</td><td class="num down">+0,017, p = 0,11 (antes da correção 13: +0,032, p = 0,034)</td></tr>
+          <tr><td>Desfecho não cirúrgico, 20 splits (tabular → late fusion)</td><td class="num">0,750 (split único, só tabular)</td><td class="num">0,736 → 0,766; ganho em 17/20</td></tr>
+          <tr><td>Early fusion (concatenar texto)</td><td class="num">piora: −0,002 TF-IDF, −0,024 BERT</td><td class="num">melhora um pouco os dois desfechos, sem significância (+0,014 / +0,010 no principal)</td></tr>
           <tr><td>Balanço hídrico</td><td>efeito oposto entre desfechos (cum7d −0,044 / +0,020)</td><td class="down">nenhum efeito significativo</td></tr>
-          <tr><td>Subgrupo insuficiência respiratória</td><td class="num">0,794, interação p = 0,017</td><td class="num down">0,751, p = 0,83</td></tr>
+          <tr><td>Subgrupo insuficiência respiratória</td><td class="num">0,794, interação p = 0,017</td><td class="num down">0,768, p = 0,60</td></tr>
           <tr><td>Validação externa K-MIMIC</td><td class="num">0,687</td><td>inalterada: usa o rótulo e o modelo antigos; refazer depende de acesso aos dados</td></tr>
         </tbody>
       </table>
@@ -190,6 +191,7 @@ a { color: var(--accent); }
           <tr><td class="n">10</td><td>17 dias com texto apareciam duas vezes (notas de duas admissões).</td><td>Uma linha por dia.</td></tr>
           <tr><td class="n">11</td><td>Ao corrigir o item 1, alguns scripts passaram a remover o último dia duas vezes.</td><td>O último dia é removido num único lugar.</td></tr>
           <tr><td class="n">12</td><td>O texto do paper falava em "333 ECMO runs", número que não corresponde aos dados.</td><td>Corrigido para 185 internações.</td></tr>
+          <tr><td class="n">13</td><td>Os resultados da versão anterior desta página foram gerados com dados montados antes da correção 8. Além disso, as 20 divisões reaproveitavam resultados salvos de uma rodada anterior.</td><td>Dados montados de novo e todos os modelos retreinados, incluindo as 20 divisões.</td></tr>
         </tbody>
       </table>
     </div>
@@ -212,6 +214,7 @@ a { color: var(--accent); }
       <li><span class="strong">Conteúdo × presença do texto:</span> o modelo com texto é comparado com outro que só sabe se o dia tem texto. Ter laudo já indica um paciente mais grave, e esta análise separa os dois efeitos.</li>
       <li><span class="strong">Sensibilidade ao vazamento:</span> o mesmo modelo com e sem as features corrigidas (sem elas: −0,018 a −0,025 de AUROC no split único).</li>
       <li><span class="strong">Tabela de fontes de texto:</span> radiografia em 39,4% dos dias, ecocardiograma em 19,3%, ECG em 11,1%.</li>
+      <li><span class="strong">Baselines publicados (rodando):</span> em resposta ao revisor que pediu métodos de fusão do estado da arte, três comparações nas mesmas 20 divisões: o HAIM (XGBoost sobre dados tabulares e texto concatenados), uma rede de fusão intermediária com máscara para dias sem texto, e o Clinical-Longformer, que lê notas de até 4.096 tokens, no lugar do BERT.</li>
     </ul>
   </section>
 
@@ -221,11 +224,15 @@ a { color: var(--accent); }
       <div class="claim">
         <span class="label">Antes</span><span class="label">Agora</span>
         <p class="old">O late fusion melhora o desempenho de forma estatisticamente significativa.</p>
-        <p>O ganho aparece em 85% das divisões, mas o intervalo inclui zero. O argumento mais forte é que o conteúdo do texto supera a simples presença de texto.</p>
+        <p>O ganho aparece em 16 de 20 divisões, mas o intervalo inclui zero, e metade dele vem só de saber se o dia tem texto. O texto traz um ganho pequeno; a maior parte do sinal está nos dados estruturados.</p>
       </div>
       <div class="claim">
         <p class="old">Concatenar texto às features tabulares piora o modelo.</p>
-        <p>No desfecho principal, melhora. Antes de afirmar algo, é preciso rodar o early fusion nas 20 divisões.</p>
+        <p>Melhora um pouco os dois desfechos, sem significância. A afirmação saiu do paper.</p>
+      </div>
+      <div class="claim">
+        <p class="old">A estratificação composta (rótulo, VA/VV e indicação) reduz em 25% a variação entre os folds do CV.</p>
+        <p>Não reduz: desvio de 0,081 contra 0,080 estratificando só pelo rótulo. A afirmação saiu do paper.
       </div>
       <div class="claim">
         <p class="old">O balanço hídrico tem efeito oposto em pacientes cirúrgicos e não cirúrgicos.</p>
@@ -242,13 +249,14 @@ a { color: var(--accent); }
     <h2>Em aberto</h2>
     <div class="issues">
       <div class="issue">
-        <div class="issue-head"><h3>Definição de VA/VV</h3><span class="chip waiting">consulta enviada</span></div>
+        <div class="issue-head"><h3>Definição de VA/VV</h3><span class="chip waiting">versão revisada rodando</span></div>
         <p>Hoje uma internação é marcada como VA quando tem registro das pressões P1/P2 do circuito. Essas pressões aparecem junto com o fluxo em praticamente toda internação com o circuito documentado, então o indicador mede "tem documentação do circuito", não a modalidade. Na maioria das internações marcadas como VV, não há fluxo de ECMO registrado em nenhum dia. Isso explica a insuficiência respiratória em 87% dos "VA" e a taxa de dias positivos de 28% nos "VV" (10% nos "VA").</p>
         <p>Proposta: usar os códigos de procedimento ICD-10-PCS (<code>5A1522G</code> VA periférica, <code>5A1522H</code> VV periférica, <code>5A1522F</code> central) e, se existir, a configuração registrada no prontuário. Internações sem nenhuma das duas fontes ficariam como "desconhecida".</p>
+        <p>Implementado numa versão paralela, que não substitui os resultados atuais. A configuração vem do registro diário do circuito (último valor do dia), com o código de procedimento como reserva: 768 dias VV, 434 VA e 30 sem informação. Os resultados vão para a decisão clínica antes de entrar no paper.</p>
       </div>
       <div class="issue">
-        <div class="issue-head"><h3>Quem entra na coorte</h3><span class="chip waiting">consulta enviada</span></div>
-        <p>Cerca de 50 internações entram por itens de prontuário que ainda não identificamos e não têm fluxo nem sweep registrados. Precisamos confirmar se são de fato pacientes em ECMO.</p>
+        <div class="issue-head"><h3>Quem entra na coorte</h3><span class="chip open">precisa de decisão clínica</span></div>
+        <p>Das 51 internações sem fluxo registrado, 10 têm código de procedimento de ECMO e cerca de 41 são TandemHeart, um dispositivo de assistência ventricular, que entram por um checkbox e por um item compartilhado. Proposta: incluir só quem tem fluxo de ECMO registrado ou código 5A15, o que reduz a coorte para cerca de 142 pacientes. A versão revisada está rodando com essa regra.</p>
       </div>
       <div class="issue">
         <div class="issue-head"><h3>Indicação da ECMO</h3><span class="chip open">precisa de decisão clínica</span></div>
@@ -272,7 +280,7 @@ a { color: var(--accent); }
   </section>
 
   <footer>
-    <p>Todos os números vêm do código no repositório (branch <code>figures-from-predictions</code>), rodado do zero em 13/12/2026. Os intervalos de "20 splits" são os percentis 2,5 e 97,5 entre as divisões; os do split único são bootstrap de 1.000 amostras.</p>
+    <p>Todos os números vêm do código no repositório (branch <code>figures-from-predictions</code>), rodado do zero em 14/12/2026. Os intervalos de "20 splits" são os percentis 2,5 e 97,5 entre as divisões; os do split único são bootstrap de 1.000 amostras.</p>
   </footer>
 </div>
 </body>
